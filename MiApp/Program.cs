@@ -1,29 +1,17 @@
-﻿Notificador[] canales = [new Email("ana@mail.com"), new Sms("3001234567")];
-foreach (var c in canales)
-    c.Notificar("Tu pedido salió");
+﻿var carrito = new Carrito();
+carrito.Agregar("Café", 4500m);
+carrito.Agregar("Pan", 2500m);
+Console.WriteLine($"{carrito.Items.Count} ítems, total {carrito.Total}");
 
-abstract class Notificador
+record Item(string Nombre, decimal Precio);
+
+class Carrito
 {
-    protected abstract string Canal { get; }
-    protected abstract void Enviar(string mensaje);
+    private readonly List<Item> items = [];
 
-    public void Notificar(string mensaje)
-    {
-        Console.WriteLine($"[LOG] Enviando por {Canal}");
-        Enviar(mensaje);
-    }
-}
+    public IReadOnlyList<Item> Items => items;
+    public decimal Total => items.Sum(i => i.Precio);
 
-class Email(string direccion) : Notificador
-{
-    protected override string Canal => "Email";
-    protected override void Enviar(string mensaje) =>
-        Console.WriteLine($"Email a {direccion}: {mensaje}");
-}
-
-class Sms(string numero) : Notificador
-{
-    protected override string Canal => "Sms";
-    protected override void Enviar(string mensaje) =>
-        Console.WriteLine($"Sms a {numero}: {mensaje}");
+    public void Agregar(string nombre, decimal precio) =>
+        items.Add(new Item(nombre, precio));
 }

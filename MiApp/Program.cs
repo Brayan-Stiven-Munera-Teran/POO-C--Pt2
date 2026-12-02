@@ -1,21 +1,29 @@
-﻿List<Figura> figuras = [new Figura(), new Rectangulo(2, 3), new Triangulo(4, 5)];
-foreach (var f in figuras)
-    Console.WriteLine($"{f.Nombre()}: {f.Area()}");
+﻿Notificador[] canales = [new Email("ana@mail.com"), new Sms("3001234567")];
+foreach (var c in canales)
+    c.Notificar("Tu pedido salió");
 
-class Figura
+abstract class Notificador
 {
-    public virtual string Nombre() => "Figura genérica";
-    public virtual double Area() => 0;
+    protected abstract string Canal { get; }
+    protected abstract void Enviar(string mensaje);
+
+    public void Notificar(string mensaje)
+    {
+        Console.WriteLine($"[LOG] Enviando por {Canal}");
+        Enviar(mensaje);
+    }
 }
 
-class Rectangulo(double ancho, double alto) : Figura
+class Email(string direccion) : Notificador
 {
-    public override string Nombre() => "Rectángulo";
-    public override double Area() => ancho * alto;
+    protected override string Canal => "Email";
+    protected override void Enviar(string mensaje) =>
+        Console.WriteLine($"Email a {direccion}: {mensaje}");
 }
 
-class Triangulo(double b, double h) : Figura
+class Sms(string numero) : Notificador
 {
-    public override string Nombre() => "Triángulo";
-    public override double Area() => b * h / 2;
+    protected override string Canal => "Sms";
+    protected override void Enviar(string mensaje) =>
+        Console.WriteLine($"Sms a {numero}: {mensaje}");
 }
